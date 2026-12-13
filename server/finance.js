@@ -27,7 +27,7 @@ export function buildFinancials({ sector, market, capital, currency = 'SAR', pri
   const somShare = 0.004 + (seed % 5) * 0.0012;
   const som = sam * somShare;
 
-  const breakEvenUnits = Math.max(1, Math.ceil(Math.round(fixedMonthly * fx) / Math.max(1, Math.round(contribution * fx))));
+  const breakEvenUnits = Math.max(1, Math.ceil(fixedMonthly / Math.max(0.0001, contribution)));
 
   // محاكاة شهرية لخمس سنوات: عملاء نشطون، إيراد، هامش، نقد.
   let active = 0;
