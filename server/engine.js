@@ -607,6 +607,21 @@ function buildKpiTable(ctx) {
   ];
 }
 
+const VARIANT_ANGLES = [
+  'دليل التنفيذ',
+  'خارطة النمو',
+  'منهج المبادئ الأولى',
+  'ملف المستثمر',
+  'خطة التسعين يومًا',
+  'نموذج التشغيل',
+  'استراتيجية التسعير',
+  'دراسة التوسّع',
+  'اقتصاد الوحدة',
+  'دفتر المخاطر',
+  'خطة رأس المال',
+  'مذكرة مجلس الإدارة',
+];
+
 function countWords(chapters) {
   let words = 0;
   for (const ch of chapters) {
@@ -651,7 +666,11 @@ export function generateWork(rawParams) {
   const keys = CHAPTER_SETS[params.kind][params.depth];
   const chapters = keys.map((key, i) => buildChapter(BLOCK_BY_ID[key], i, ctx, rng, financials));
 
-  const title = fill(rng.pick(TITLE_TEMPLATES[params.kind]), ctx);
+  const baseTitle = fill(rng.pick(TITLE_TEMPLATES[params.kind]), ctx);
+  const title =
+    params.variant > 0
+      ? `${baseTitle} — ${VARIANT_ANGLES[(hashSeed(seed) + params.variant) % VARIANT_ANGLES.length]}`
+      : baseTitle;
   const subtitle = fill(rng.pick(SUBTITLE_TEMPLATES), ctx);
   const executiveSummary = buildExecutiveSummary(ctx, persona, rng);
   const actionPlan = buildActionPlan(ctx, rng);
