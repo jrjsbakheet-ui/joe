@@ -6,6 +6,9 @@ import { PERSONAS, MARKETS, SECTORS, CURRENCIES, KINDS, getSector, getMarket, ge
 import { generateWork, generateBatch, estimateCombinations } from './engine.js';
 import { buildFinancials } from './finance.js';
 import { aiConfig, generateWithAI } from './ai.js';
+import { SOURCE_GROUPS, allSources } from './sources.js';
+import { fetchMacro } from './research.js';
+import { advise, FRAMEWORKS } from './advisor.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
@@ -35,6 +38,41 @@ function rateLimit(req, res, next) {
   return next();
 }
 
+app.get('/api/sources', (_req, res) => {
+  res.json({
+    groups: SOURCE_GROUPS,
+    count: allSources().length,
+    frameworks: FRAMEWORKS.map((f) => ({ id: f.id, name: f.name, why: f.why, metrics: f.metrics, source: f.source })),
+  });
+});
+
+app.get('/api/research/macro', async (req, res) => {
+  try {
+    const data = await fetchMacro(String(req.query.market || 'sa'), { refresh: req.query.refresh === '1' });
+    res.json(data);
+  } catch {
+    res.status(502).json({ error: 'تعذّر جلب بيانات الاقتصاد الكلي الآن.' });
+  }
+});
+
+app.post('/api/advisor', rateLimit, async (req, res) => {
+  try {
+    const result = await advise({
+      message: req.body?.message,
+      marketId: req.body?.marketId || 'sa',
+      sectorId: req.body?.sectorId,
+      capital: req.body?.capital,
+      currency: req.body?.currency || 'SAR',
+      history: Array.isArray(req.body?.history) ? req.body.history : [],
+    });
+    if (result.error) return res.status(400).json({ error: result.error });
+    return res.json(result);
+  } catch (err) {
+    console.error('advisor error:', err?.message);
+    return res.status(500).json({ error: 'تعذّر تشغيل المستشار الآن.' });
+  }
+});
+
 app.get('/api/health', (_req, res) => {
   const cfg = aiConfig();
   res.json({
@@ -54,6 +92,8 @@ app.get('/api/catalog', (_req, res) => {
     currencies: CURRENCIES,
     kinds: Object.values(KINDS),
     combinations: estimateCombinations(),
+    sources: allSources().length,
+    frameworks: FRAMEWORKS.length,
     ai: { configured: cfg.configured, model: cfg.configured ? cfg.model : null },
   });
 });
