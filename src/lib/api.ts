@@ -1,4 +1,4 @@
-import type { Catalog, Financials, GenerateParams, Work } from '../types';
+import type { AdvisorReply, Catalog, Financials, GenerateParams, MacroData, SourcesPayload, Work } from '../types';
 
 async function jsonFetch<T>(url: string, init?: RequestInit): Promise<T> {
   const res = await fetch(url, {
@@ -42,4 +42,25 @@ export function generateBatchWorks(params: GenerateParams, count: number) {
     method: 'POST',
     body: JSON.stringify({ ...params, count }),
   });
+}
+
+export function fetchSources() {
+  return jsonFetch<SourcesPayload>('/api/sources');
+}
+
+export function fetchMacro(marketId: string, refresh = false) {
+  const query = new URLSearchParams({ market: marketId });
+  if (refresh) query.set('refresh', '1');
+  return jsonFetch<MacroData>(`/api/research/macro?${query.toString()}`);
+}
+
+export function askAdvisor(body: {
+  message: string;
+  marketId: string;
+  sectorId?: string;
+  capital?: number;
+  currency: string;
+  history: { role: 'user' | 'assistant'; content: string }[];
+}) {
+  return jsonFetch<AdvisorReply>('/api/advisor', { method: 'POST', body: JSON.stringify(body) });
 }

@@ -1,3 +1,59 @@
+export interface SourceBase {
+  id: string;
+  name: string;
+  url: string;
+  access: 'api' | 'open' | 'key' | 'paid';
+  what: string;
+  usedFor: string;
+}
+
+export interface SourceGroup {
+  id: string;
+  name: string;
+  icon: string;
+  sources: SourceBase[];
+}
+
+export interface SourcesPayload {
+  groups: SourceGroup[];
+  count: number;
+  frameworks: { id: string; name: string; why: string; metrics: string[]; source: { name: string; url: string } }[];
+}
+
+export interface MacroIndicator {
+  id: string;
+  name: string;
+  unit: string;
+  value: number | null;
+  year: number | null;
+  display: string;
+  estimated: boolean;
+}
+
+export interface MacroData {
+  market: string;
+  marketName: string;
+  country: string;
+  countryName: string;
+  live: boolean;
+  fetchedAt: string;
+  note: string;
+  indicators: MacroIndicator[];
+  sources: { name: string; url: string }[];
+}
+
+export interface AdvisorReply {
+  answer: string;
+  engine: 'local' | 'ai';
+  intent: string;
+  framework: { id: string; name: string; why: string; steps: string[]; metrics: string[] };
+  macro: { live: boolean; marketName: string; note: string; indicators: MacroIndicator[] };
+  citations: { name: string; url: string }[];
+  actions: string[];
+  followUps: string[];
+  notice: string | null;
+}
+
 export type Kind = 'book' | 'plan' | 'feasibility';
 export type Depth = 'brief' | 'standard' | 'deep';
 
