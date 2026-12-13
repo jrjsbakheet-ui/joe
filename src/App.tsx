@@ -6,8 +6,10 @@ import { num } from './lib/format';
 import { Studio } from './components/Studio';
 import { Library } from './components/Library';
 import { Reader } from './components/Reader';
+import { Advisor } from './components/Advisor';
+import { Sources } from './components/Sources';
 
-type View = 'studio' | 'library' | 'reader';
+type View = 'studio' | 'library' | 'reader' | 'advisor' | 'sources';
 
 export default function App() {
   const [catalog, setCatalog] = useState<Catalog | null>(null);
@@ -80,6 +82,20 @@ export default function App() {
             onClick={() => setView('library')}
           >
             المكتبة {works.length ? <span className="count">{works.length}</span> : null}
+          </button>
+          <button
+            type="button"
+            className={view === 'advisor' ? 'nav-btn active' : 'nav-btn'}
+            onClick={() => setView('advisor')}
+          >
+            المستشار
+          </button>
+          <button
+            type="button"
+            className={view === 'sources' ? 'nav-btn active' : 'nav-btn'}
+            onClick={() => setView('sources')}
+          >
+            المصادر
           </button>
         </nav>
         <span className={`engine-pill ${catalog?.ai.configured ? 'ai' : 'local'}`}>
@@ -154,6 +170,10 @@ export default function App() {
             onDelete={handleDelete}
           />
         ) : null}
+
+        {view === 'advisor' ? <Advisor catalog={catalog} /> : null}
+
+        {view === 'sources' ? <Sources /> : null}
       </main>
 
       <footer className="footer">
